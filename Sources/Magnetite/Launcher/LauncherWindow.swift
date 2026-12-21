@@ -8,8 +8,7 @@ final class LauncherWindow: NSPanel {
         (level, collectionBehavior, animationBehavior) = (.modalPanel, [.canJoinAllSpaces, .fullScreenAuxiliary, .transient, .ignoresCycle], .none)
         (isOpaque, backgroundColor, hasShadow, hidesOnDeactivate, isReleasedWhenClosed, isMovable) = (false, .clear, false, false, false, false)
         (acceptsMouseMovedEvents, contentView) = (true, background)
-        for card in [ShadowView([(28, 72, 0.42), (8, 24, 0.22)]), surface(radius: Theme.cornerRadius, tint: Theme.glassTint, solid: Theme.solidBackground, content: content),
-                      FillView(color: .clear, radius: Theme.cornerRadius, border: Theme.windowBorder)] { card.fill(background, Theme.shadowMargin) }
+        addCard(content, to: background)
         position()
     }
     func reveal(focusing field: NSView) {
@@ -33,6 +32,11 @@ final class LauncherWindow: NSPanel {
                              y: (area.maxY - area.height * Theme.topOffsetRatio - Theme.windowSize.height).rounded() - Theme.shadowMargin.bottom)
         if frame.origin != origin { setFrameOrigin(origin) }
     }
+}
+
+func addCard(_ content: NSView, to background: NSView) {
+    for view in [ShadowView([(28, 72, 0.42), (8, 24, 0.22)]), surface(radius: Theme.cornerRadius, tint: Theme.glassTint, solid: Theme.solidBackground, content: content),
+                 FillView(color: .clear, radius: Theme.cornerRadius, border: Theme.windowBorder)] { view.fill(background, Theme.shadowMargin) }
 }
 
 final class PanelBackground: NSView {

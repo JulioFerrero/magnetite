@@ -17,6 +17,9 @@ enum Theme {
     static let keyCapSize = 18.0, keyCapPadding = 4.0, keyCapRadius = 6.0, keyCapGap = 2.0, keyCapFont = inter(10, weight: 500)
     static let primaryText = fg(1), secondaryText = fg(0.60), tertiaryText = fg(0.40), textSelection = fg(0.20)
     static let keyCapBorder = fg(0.20), selection = fg(0.10), hover = fg(0.05)
+    static let previewBox = NSSize(width: 200, height: 125), cardPadding = 10.0, cardLabelHeight = 30.0, cardRadius = 16.0, cardGap = 4.0, switcherInset = 10.0
+    static let cardSize = NSSize(width: previewBox.width + 2 * cardPadding, height: previewBox.height + cardPadding + cardLabelHeight)
+    static let previewRadius = 8.0, placeholderIconSize = 64.0, labelIconSize = 16.0, labelGap = 6.0, switcherDelay = 0.12, switcherScreenMargin = 40.0
     private static let interBase = Bundle.main.url(forResource: "InterVariable", withExtension: "ttf")
         .flatMap { (CTFontManagerCreateFontDescriptorsFromURL($0 as CFURL) as? [CTFontDescriptor])?.first }
     static func text(_ string: String, _ font: NSFont, _ color: NSColor, kern: CGFloat = 0.1) -> NSAttributedString {

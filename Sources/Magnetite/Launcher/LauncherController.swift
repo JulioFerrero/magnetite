@@ -3,7 +3,7 @@ import Carbon.HIToolbox
 import MagnetiteCore
 
 final class LauncherController: NSObject, NSWindowDelegate {
-    var onChangeShortcut: (() -> Void)?
+    var onChangeShortcut: (() -> Void)?, onToggleSwitcher: (() -> Void)?, isSwitcherOn = false
     private let window = LauncherWindow(), bar = SearchBar(), list = ResultsList(), footer = Footer(), history = History()
     private let scanQueue = DispatchQueue(label: "magnetite.scan", qos: .userInitiated, autoreleaseFrequency: .workItem)
     private var state = LauncherState(), apps: [AppEntry] = [], stamps: Catalog.Stamps = [:], isShown = false
@@ -102,6 +102,10 @@ final class LauncherController: NSObject, NSWindowDelegate {
         hide()
         onChangeShortcut?()
     }
+    @objc private func toggleSwitcher() {
+        hide()
+        onToggleSwitcher?()
+    }
     private func showActions() {
         let menu = NSMenu()
         menu.autoenablesItems = false
@@ -111,6 +115,8 @@ final class LauncherController: NSObject, NSWindowDelegate {
         }
         menu.addItem(.separator())
         menu.addItem(withTitle: "Change Shortcut…", action: #selector(changeShortcut), keyEquivalent: ",").target = self
+        let switcher = menu.addItem(withTitle: "Switch Apps with ⌘Tab", action: #selector(toggleSwitcher), keyEquivalent: "")
+        (switcher.target, switcher.state) = (self, isSwitcherOn ? .on : .off)
         menu.addItem(withTitle: "Quit Magnetite", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         menu.addItem(.separator())
         menu.addItem(withTitle: "Magnetite \(Updater.version)", action: nil, keyEquivalent: "").isEnabled = false

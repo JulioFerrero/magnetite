@@ -66,8 +66,8 @@ Measured side by side on a MacBook Pro (M3 Pro, 18 GB, macOS 27) against Raycast
 | | **Magnetite** | Raycast 2 |
 |---|---|---|
 | What it does | Finds and opens apps | Launcher + extensions, AI, clipboard, snippets, windows, … |
-| Built with | Swift + AppKit, about 920 lines, no dependencies | Native shell, web UI, separate backend process |
-| Permissions | None | Accessibility for some features |
+| Built with | Swift + AppKit, about 1,280 lines, no dependencies | Native shell, web UI, separate backend process |
+| Permissions | None (the optional ⌘Tab switcher asks for Accessibility and Screen Recording) | Accessibility for some features |
 | Network | Only GitHub, at most once a day, to check for updates | Store, sync, AI |
 | Account | None | Optional |
 | Price | Free, and it's yours | Free core, Pro subscription |
@@ -80,6 +80,7 @@ Measured side by side on a MacBook Pro (M3 Pro, 18 GB, macOS 27) against Raycast
 - **Every app, even the hidden ones**: `/Applications`, `/System/Applications`, `~/Applications` (Chrome web apps included) and system folders, including Safari's hidden cryptex symlink.
 - **Running apps** get a small dot under their icon.
 - **Any shortcut**: press ⌘, then the new combination; it applies instantly.
+- **⌘Tab switcher (optional)**: turn on **Switch Apps with ⌘Tab** in the Actions menu (⌘K). A quick ⌘Tab jumps back to the previous window without drawing anything. Hold ⌘ and the panel shows one card per window, front to back, each with a preview and its title, so two Finder windows are two cards. Apps with no visible window get one card at the end. Letting go of ⌘ switches; an app whose windows are all minimized gets one back, like clicking it in the Dock. Bringing one exact window forward needs Accessibility; without it, its whole app comes forward. Previews need macOS 26 or later and Screen Recording; without them you get icons. Nothing is captured or kept between uses, so it costs no memory while idle. It replaces the macOS switcher while it's on and gives ⌘Tab back when you turn it off or quit.
 - **Updates itself**: when a new version is out, it's the first row in the list. Click it and Magnetite installs it and restarts in about a second, with no "Open Anyway" this time. It checks GitHub's latest release at most once a day, right after you close the window, and only installs a download whose SHA-256 matches the one GitHub publishes.
 
 ## Keys
@@ -95,6 +96,15 @@ Measured side by side on a MacBook Pro (M3 Pro, 18 GB, macOS 27) against Raycast
 | Esc | clear the search, then close |
 | ⌘Q | quit |
 
+With the switcher on:
+
+| Key | Does |
+|---|---|
+| ⌘Tab · ⌘⇧Tab | next / previous window; a quick tap jumps back to the last one |
+| ⌘← ⌘→ | move while the panel is open |
+| ⌘Esc | close without switching |
+| let go of ⌘ | switch |
+
 ## Install
 
 Download **Magnetite-x.y.z.dmg** from the [latest release](https://github.com/JulioFerrero/magnetite/releases/latest), open it and drag Magnetite to Applications. It runs on macOS 14 or later, on Apple silicon and Intel Macs: with Liquid Glass on macOS 26 and later, and a solid background on 14 and 15.
@@ -108,6 +118,8 @@ git clone https://github.com/JulioFerrero/magnetite.git
 cd magnetite
 ./build.sh install   # builds, copies to /Applications, starts it
 ```
+
+`build.sh` signs ad hoc, so macOS treats every build as a new app and the Screen Recording permission for previews stops working after a rebuild. Set `SIGN_IDENTITY` to a certificate from your keychain (`security find-identity -v -p codesigning`) to keep it.
 
 Magnetite adds itself to Login Items on first run; turn that off in System Settings → General → Login Items. From 1.2.0 on it updates itself, so this is the only time you download it.
 
@@ -124,7 +136,7 @@ Magnetite is lodestone, the naturally magnetic mineral: it pulls things to it, t
 
 ## Project
 
-A SwiftPM package with two modules. `MagnetiteCore` is the logic, with no UI: it finds apps, ranks them and turns a query into a `LauncherState`. `Magnetite` is the AppKit app that renders that state. The whole thing is about 920 lines of Swift.
+A SwiftPM package with two modules. `MagnetiteCore` is the logic, with no UI: it finds apps, ranks them and turns a query into a `LauncherState`. `Magnetite` is the AppKit app that renders that state. The whole thing is about 1,280 lines of Swift.
 
 ```
 Package.swift
@@ -138,7 +150,7 @@ Sources/
     Updater.swift               checks GitHub for a newer release and installs it
   Magnetite/
     main.swift                  app delegate, login item, menus
-    HotKey.swift                global hotkey (Carbon, no permissions)
+    HotKey.swift                global hotkeys (Carbon, no permissions)
     Theme.swift                 every size, colour and font
     ShortcutPrompt.swift        "press a new shortcut" dialog
     Launcher/
@@ -147,6 +159,9 @@ Sources/
       SearchBar.swift           field, placeholder and mark on one baseline
       ResultsList.swift         rows, selection, edge fades, icon cache
       Footer.swift              the Open / Actions pill
+    Switcher/
+      Switcher.swift            ⌘Tab: recent apps, hotkeys, switching, previews
+      SwitcherPanel.swift       the panel and its app cards
     UI/
       Views.swift               layout helpers, fills, glass or solid surfaces
       Buttons.swift             hover, footer and symbol buttons
