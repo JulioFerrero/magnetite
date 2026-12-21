@@ -14,7 +14,7 @@ plutil -replace CFBundleVersion -string "$(git rev-list --count HEAD)" "$APP/Con
 cp build/AppIcon.icns Resources/Fonts/InterVariable.ttf "$APP/Contents/Resources/"
 cp Resources/Fonts/LICENSE.txt "$APP/Contents/Resources/Inter-LICENSE.txt"
 strip -x "$APP/Contents/MacOS/Magnetite"
-codesign --force --sign - "$APP"
+codesign --force --sign "${SIGN_IDENTITY:--}" "$APP"
 if [ "${1:-}" = "install" ]; then
   pkill -x Magnetite || true
   rm -rf /Applications/Magnetite.app && cp -R "$APP" /Applications/ && open /Applications/Magnetite.app
